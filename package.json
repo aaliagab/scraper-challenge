@@ -1,0 +1,38 @@
+{
+  "name": "jurisprudencia-scraper-desafio",
+  "version": "1.0.0",
+  "description": "TypeScript HTTP scraper for the Peru Judiciary jurisprudence portal (JSF/PrimeFaces): crawls all result pages, extracts document metadata, downloads associated PDFs, and handles HTTP 429 rate limiting with exponential backoff.",
+  "license": "MIT",
+  "author": "",
+  "type": "commonjs",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "scrape": "ts-node src/index.ts",
+    "retry": "ts-node src/index.ts --retry",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "scraper",
+    "typescript",
+    "jsf",
+    "primefaces",
+    "jurisprudencia",
+    "rate-limiting"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "axios": "^1.18.1",
+    "axios-cookiejar-support": "^7.0.0",
+    "cheerio": "^1.2.0",
+    "tough-cookie": "^6.0.1"
+  }
+}
