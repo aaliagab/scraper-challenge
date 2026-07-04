@@ -72,55 +72,76 @@ npm install
 
 ## Uso
 
-Ejecutar contra el sitio objetivo del desafío (Poder Judicial). **Requiere VPN a
-Perú.** Una corrida pequeña para verlo de punta a punta:
+Elige el objetivo con `--site`: **`jurisprudencia-pj`** (el objetivo del desafío,
+**requiere VPN a Perú**) o **`oefa`** (público, sin VPN). Cada comando de abajo se
+muestra para ambos.
+
+> En Windows PowerShell, invoca el CLI directamente (`npx ts-node src/index.ts ...`)
+> en lugar de `npm run` — ver la [nota de PowerShell](#windows-powershell) más abajo.
+
+**Corrida pequeña** (primeras 2 páginas, máximo 3 PDFs, 0.7s entre peticiones) —
+útil para verlo de punta a punta:
 
 ```bash
-# Recorre las primeras 2 páginas, descarga como máximo 3 PDFs, 0.7s entre peticiones
+# Poder Judicial (VPN)
 npm run scrape -- --site jurisprudencia-pj --max-pages 2 --limit 3 --min-delay 700
+# OEFA (sin VPN)
+npm run scrape -- --site oefa --max-pages 2 --limit 3 --min-delay 700
 ```
 
-Corrida completa — recorre **todas** las páginas de resultados y descarga todos
-los PDFs (es resumible, así que puedes detenerla con Ctrl-C y volver a
-ejecutarla; continúa desde la última página completada):
+**Corrida completa** — recorre **todas** las páginas de resultados y descarga
+todos los PDFs (resumible: puedes detenerla con Ctrl-C y volver a ejecutarla;
+continúa desde la última página completada):
 
 ```bash
+# Poder Judicial (VPN)
 npm run scrape -- --site jurisprudencia-pj
+# OEFA (sin VPN)
+npm run scrape -- --site oefa
 ```
 
-¿Sin VPN a mano? Ejecuta el mismo pipeline contra el portal de OEFA (no requiere
-VPN):
-
-```bash
-npm run scrape -- --site oefa --max-pages 2 --limit 3
-```
-
-Reintentar solo los documentos que fallaron previamente (lee el registro de
+**Reintentar** solo los documentos que fallaron previamente (lee el registro de
 fallidos):
 
 ```bash
+# Poder Judicial (VPN)
 npm run retry -- --site jurisprudencia-pj
+# OEFA (sin VPN)
+npm run retry -- --site oefa
 ```
 
-Compilar y ejecutar el JavaScript resultante en lugar de `ts-node`:
+**Solo metadatos** (sin descargar PDFs):
+
+```bash
+npm run scrape -- --site jurisprudencia-pj --skip-pdfs
+npm run scrape -- --site oefa --skip-pdfs
+```
+
+**Compilar y ejecutar** el JavaScript resultante en lugar de `ts-node`:
 
 ```bash
 npm run build
 npm start -- --site jurisprudencia-pj --max-pages 2
+npm start -- --site oefa --max-pages 2
 ```
 
 > El `--` separa los argumentos de npm de los flags del scraper.
->
-> **Nota para Windows PowerShell:** `npm run` en PowerShell puede quitar el `--`
-> inicial de tus flags, con lo que llegan como argumentos posicionales sueltos.
-> El scraper lo detecta y **aborta con un mensaje claro** en vez de lanzar un
-> crawl sin límites. Si te pasa, ejecuta el CLI directamente:
->
-> ```powershell
-> npx ts-node src/index.ts --site jurisprudencia-pj --max-pages 2 --limit 3
-> ```
->
-> (Git Bash y cmd manejan bien la forma `npm run scrape -- ...`.)
+
+### Windows PowerShell
+
+`npm run` en PowerShell puede quitar el `--` inicial de tus flags, con lo que
+llegan como argumentos posicionales sueltos. El scraper lo detecta y **aborta con
+un mensaje claro** en vez de lanzar un crawl sin límites. En PowerShell, ejecuta
+el CLI directamente:
+
+```powershell
+# Poder Judicial (VPN)
+npx ts-node src/index.ts --site jurisprudencia-pj --max-pages 2 --limit 3 --min-delay 700
+# OEFA (sin VPN)
+npx ts-node src/index.ts --site oefa --max-pages 2 --limit 3 --min-delay 700
+```
+
+(Git Bash y cmd manejan bien la forma `npm run scrape -- ...`.)
 
 ### Flags de línea de comandos
 

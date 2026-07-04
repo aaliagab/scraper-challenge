@@ -68,53 +68,74 @@ npm install
 
 ## Usage
 
-Run against the challenge's target site (Poder Judicial). **Requires a Peru VPN.**
-A small run to see it end to end:
+Pick the target with `--site`: **`jurisprudencia-pj`** (the challenge's target,
+**requires a Peru VPN**) or **`oefa`** (public, no VPN). Every command below is
+shown for both.
+
+> On Windows PowerShell, invoke the CLI directly (`npx ts-node src/index.ts ...`)
+> instead of `npm run` — see the [PowerShell note](#windows-powershell) below.
+
+**Small run** (first 2 pages, at most 3 PDFs, 0.7 s between requests) — handy to
+see it end to end:
 
 ```bash
-# Crawl the first 2 pages, download at most 3 PDFs, 0.7s between requests
+# Poder Judicial (VPN)
 npm run scrape -- --site jurisprudencia-pj --max-pages 2 --limit 3 --min-delay 700
+# OEFA (no VPN)
+npm run scrape -- --site oefa --max-pages 2 --limit 3 --min-delay 700
 ```
 
-Full crawl — walks **every** result page and downloads all PDFs (resumable, so
-it is safe to stop with Ctrl-C and re-run; it continues from the last completed
-page):
+**Full crawl** — walks **every** result page and downloads all PDFs (resumable:
+safe to stop with Ctrl-C and re-run; it continues from the last completed page):
 
 ```bash
+# Poder Judicial (VPN)
 npm run scrape -- --site jurisprudencia-pj
+# OEFA (no VPN)
+npm run scrape -- --site oefa
 ```
 
-No VPN handy? Run the same pipeline against the OEFA portal (no VPN needed):
+**Retry** only the documents that previously failed (reads the failed ledger):
 
 ```bash
-npm run scrape -- --site oefa --max-pages 2 --limit 3
-```
-
-Retry only the documents that previously failed (reads the failed ledger):
-
-```bash
+# Poder Judicial (VPN)
 npm run retry -- --site jurisprudencia-pj
+# OEFA (no VPN)
+npm run retry -- --site oefa
 ```
 
-Build and run the compiled JavaScript instead of `ts-node`:
+**Metadata only** (no PDF downloads):
+
+```bash
+npm run scrape -- --site jurisprudencia-pj --skip-pdfs
+npm run scrape -- --site oefa --skip-pdfs
+```
+
+**Build and run** the compiled JavaScript instead of `ts-node`:
 
 ```bash
 npm run build
 npm start -- --site jurisprudencia-pj --max-pages 2
+npm start -- --site oefa --max-pages 2
 ```
 
 > The `--` separates npm's own arguments from the scraper's flags.
->
-> **Windows PowerShell note:** `npm run` on PowerShell can strip the leading
-> `--` from your flags, so they arrive as bare positional args. The scraper
-> detects this and aborts with a clear message rather than running an unbounded
-> crawl. If it happens, run the CLI directly instead:
->
-> ```powershell
-> npx ts-node src/index.ts --site jurisprudencia-pj --max-pages 2 --limit 3
-> ```
->
-> (Git Bash and cmd handle the `npm run scrape -- ...` form correctly.)
+
+### Windows PowerShell
+
+`npm run` on PowerShell can strip the leading `--` from your flags, so they
+arrive as bare positional args. The scraper detects this and aborts with a clear
+message rather than running an unbounded crawl. On PowerShell, run the CLI
+directly:
+
+```powershell
+# Poder Judicial (VPN)
+npx ts-node src/index.ts --site jurisprudencia-pj --max-pages 2 --limit 3 --min-delay 700
+# OEFA (no VPN)
+npx ts-node src/index.ts --site oefa --max-pages 2 --limit 3 --min-delay 700
+```
+
+(Git Bash and cmd handle the `npm run scrape -- ...` form correctly.)
 
 ### Command-line flags
 

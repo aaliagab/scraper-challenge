@@ -120,12 +120,8 @@ export class JurisprudenciaPjAdapter implements SiteAdapter {
     return { pageIndex, records, hasNextPage };
   }
 
-  /**
-   * Run the initial search on inicio.xhtml. `formBuscador:j_idt37` carries the
-   * 1-based page number; the response (after the 302 redirect that axios
-   * follows) is the results HTML.
-   */
-  private async runSearch(pageIndex: number): Promise<string> {
+  /** Build the inicio.xhtml search postback body for a given 1-based page. */
+  private buildSearchBody(pageIndex: number): URLSearchParams {
     const body = new URLSearchParams();
     body.set(FORM, FORM);
     body.set(`${FORM}:tabpanel-value`, "general");
@@ -151,16 +147,46 @@ export class JurisprudenciaPjAdapter implements SiteAdapter {
     body.set(`${FORM}:j_idt36`, "Principal");
     body.set(`${FORM}:j_idt37`, String(pageIndex + 1)); // 1-based page
     body.set("javax.faces.ViewState", this.viewState);
+    return body;
+  }
 
-    const res = await this.postForm(INICIO_URL, body, `PJ search page ${pageIndex}`);
-    this.refreshViewState(res.data);
-    this.totalResults = this.readTotalResults(res.data) ?? 0;
+  /**
+   * Run the initial search on inicio.xhtml. The response (after the 302 redirect)
+   * is the results HTML.
+   *
+   * The portal occasionally answers the first search of a session with an empty
+   * result set (server-side search state not yet settled). When that happens
+   * unexpectedly, we re-initialize the session once and retry — a fresh
+   * `GET inicio.xhtml` reliably yields the populated results.
+   */
+  private async runSearch(pageIndex: number): Promise<string> {
+    const maxAttempts = 2;
+    let data = "";
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const res = await this.postForm(
+        INICIO_URL,
+        this.buildSearchBody(pageIndex),
+        `PJ search page ${pageIndex}`,
+      );
+      this.refreshViewState(res.data);
+      this.totalResults = this.readTotalResults(res.data) ?? 0;
+      data = res.data;
+
+      if (this.totalResults > 0 || attempt === maxAttempts) break;
+
+      logger.warn(
+        `PJ search returned 0 results (attempt ${attempt}/${maxAttempts}); ` +
+          `re-initializing session and retrying`,
+      );
+      await this.init();
+    }
+
     this.searched = true;
-    this.lastResultsHtml = res.data;
+    this.lastResultsHtml = data;
     logger.info(
       `PJ search complete: ${this.totalResults} results across ${this.pageCount} pages`,
     );
-    return res.data;
+    return data;
   }
 
   /**
