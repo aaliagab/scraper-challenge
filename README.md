@@ -104,6 +104,17 @@ npm start -- --site jurisprudencia-pj --max-pages 2
 ```
 
 > The `--` separates npm's own arguments from the scraper's flags.
+>
+> **Windows PowerShell note:** `npm run` on PowerShell can strip the leading
+> `--` from your flags, so they arrive as bare positional args. The scraper
+> detects this and aborts with a clear message rather than running an unbounded
+> crawl. If it happens, run the CLI directly instead:
+>
+> ```powershell
+> npx ts-node src/index.ts --site jurisprudencia-pj --max-pages 2 --limit 3
+> ```
+>
+> (Git Bash and cmd handle the `npm run scrape -- ...` form correctly.)
 
 ### Command-line flags
 
@@ -176,6 +187,8 @@ src/
     ├── jsf-utils.ts                # shared JSF helpers (ViewState, view-expiry)
     ├── jurisprudencia-pj/adapter.ts # Poder Judicial adapter (RichFaces)
     └── oefa/adapter.ts             # OEFA adapter (PrimeFaces)
+
+test/                   # unit tests (node:test) for the pure logic
 ```
 
 The **core** knows nothing about any specific site. Each **site adapter** is the
@@ -222,6 +235,19 @@ Every request goes through a single client that:
 
 The orchestrator catches that error, **records the document in `failed.json`**,
 and moves on. Running with `--retry` later reattempts just those documents.
+
+## Tests
+
+Unit tests cover the pure, deterministic logic (no network): CLI flag parsing,
+retry/backoff behavior, filename sanitization, CSV serialization, and the
+RichFaces value un-escaping. They use Node's built-in test runner — **no extra
+dependencies**.
+
+```bash
+npm test              # run the unit tests
+npm run typecheck     # type-check src
+npm run typecheck:test # type-check src + tests
+```
 
 ## Site adapters
 

@@ -425,7 +425,7 @@ function parseItemParams(block: string): ItemParams | null {
  * so we first collapse `\\` to a single `\`, then decode the `\uXXXX` code
  * points (dashes come through as `-`) and the escaped slashes/quotes.
  */
-function unescapeJsfValue(value: string): string {
+export function unescapeJsfValue(value: string): string {
   return value
     .replace(/\\+u([0-9a-fA-F]{4})/g, (_m, h) => String.fromCharCode(parseInt(h, 16)))
     .replace(/\\+\//g, "/") // any run of backslashes before a slash -> slash

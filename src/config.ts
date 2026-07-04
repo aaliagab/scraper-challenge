@@ -41,7 +41,7 @@ export interface ScraperConfig {
 const SITE_BASE_URLS: Record<SiteKey, string> = {
   "jurisprudencia-pj":
     "https://jurisprudencia.pj.gob.pe/jurisprudenciaweb/faces/page/resultado.xhtml",
-  oefa: "https://publico.oefa.gob.pe/repdig/consulta/consultaTfa.xhtml",
+  "oefa": "https://publico.oefa.gob.pe/repdig/consulta/consultaTfa.xhtml",
 };
 
 const DEFAULT_USER_AGENT =
@@ -55,8 +55,21 @@ function toInt(value: string | undefined, fallback: number): number {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
+/** Boolean flags take no value; everything else expects a following value. */
+const BOOLEAN_FLAGS = new Set(["retry", "skip-pdfs", "help"]);
+
+/** Known value flags (used to validate input and catch mistakes early). */
+const VALUE_FLAGS = new Set([
+  "site",
+  "base-url",
+  "max-pages",
+  "limit",
+  "min-delay",
+  "max-retries",
+]);
+
 /**
- * Minimal command-line flag parser.
+ * Minimal but defensive command-line flag parser.
  *
  * Supports:
  *   --site <jurisprudencia-pj|oefa>
@@ -66,13 +79,47 @@ function toInt(value: string | undefined, fallback: number): number {
  *   --max-retries <n>
  *   --retry            (run the failed-documents retry pass)
  *   --skip-pdfs        (extract metadata only)
+ *
+ * IMPORTANT: this parser is strict on purpose. If it sees a bare positional
+ * token (one not attached to a `--flag`), it throws. That guards against a
+ * well-known npm-on-PowerShell quirk where `npm run scrape -- --max-pages 2`
+ * silently drops the `--` and passes `2` as a positional, which would otherwise
+ * make the scraper ignore the flag and run an unbounded full crawl. A `--`
+ * separator token is accepted and ignored.
  */
 function parseFlags(argv: string[]): Record<string, string | boolean> {
   const flags: Record<string, string | boolean> = {};
+  const stray: string[] = [];
+
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (!arg.startsWith("--")) continue;
+    if (arg === "--") continue; // tolerate an explicit separator token
+
+    if (!arg.startsWith("--")) {
+      stray.push(arg);
+      continue;
+    }
+
+    // Support --flag=value as well as --flag value.
+    const eq = arg.indexOf("=");
+    if (eq !== -1) {
+      flags[arg.slice(2, eq)] = arg.slice(eq + 1);
+      continue;
+    }
+
     const key = arg.slice(2);
+    if (!BOOLEAN_FLAGS.has(key) && !VALUE_FLAGS.has(key)) {
+      throw new Error(
+        `Unknown flag: --${key}\n` +
+          `Valid flags: ${[...VALUE_FLAGS]
+            .map((f) => `--${f}`)
+            .join(", ")}, ${[...BOOLEAN_FLAGS].map((f) => `--${f}`).join(", ")}.`,
+      );
+    }
+    if (BOOLEAN_FLAGS.has(key)) {
+      flags[key] = true;
+      continue;
+    }
     const next = argv[i + 1];
     if (next === undefined || next.startsWith("--")) {
       flags[key] = true;
@@ -81,6 +128,18 @@ function parseFlags(argv: string[]): Record<string, string | boolean> {
       i++;
     }
   }
+
+  if (stray.length > 0) {
+    throw new Error(
+      `Unrecognized argument(s): ${stray.join(" ")}\n` +
+        `Flags must be passed by name (e.g. --max-pages 2 --limit 3).\n` +
+        `On Windows PowerShell, npm can drop the leading "--" of your flags; ` +
+        `run the scraper directly instead:\n` +
+        `  npx ts-node src/index.ts --site oefa --max-pages 2 --limit 3\n` +
+        `(or use Git Bash / cmd for the "npm run scrape -- ..." form).`,
+    );
+  }
+
   return flags;
 }
 

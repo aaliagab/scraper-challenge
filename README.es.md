@@ -110,6 +110,17 @@ npm start -- --site jurisprudencia-pj --max-pages 2
 ```
 
 > El `--` separa los argumentos de npm de los flags del scraper.
+>
+> **Nota para Windows PowerShell:** `npm run` en PowerShell puede quitar el `--`
+> inicial de tus flags, con lo que llegan como argumentos posicionales sueltos.
+> El scraper lo detecta y **aborta con un mensaje claro** en vez de lanzar un
+> crawl sin límites. Si te pasa, ejecuta el CLI directamente:
+>
+> ```powershell
+> npx ts-node src/index.ts --site jurisprudencia-pj --max-pages 2 --limit 3
+> ```
+>
+> (Git Bash y cmd manejan bien la forma `npm run scrape -- ...`.)
 
 ### Flags de línea de comandos
 
@@ -183,6 +194,8 @@ src/
     ├── jsf-utils.ts                # helpers JSF compartidos (ViewState, view-expiry)
     ├── jurisprudencia-pj/adapter.ts # adaptador del Poder Judicial (RichFaces)
     └── oefa/adapter.ts             # adaptador de OEFA (PrimeFaces)
+
+test/                   # tests unitarios (node:test) de la lógica pura
 ```
 
 El **núcleo** no sabe nada de ningún sitio concreto. Cada **adaptador de sitio**
@@ -236,6 +249,19 @@ Todas las peticiones pasan por un único cliente que:
 
 El orquestador captura ese error, **registra el documento en `failed.json`** y
 continúa. Ejecutar con `--retry` luego reintenta solo esos documentos.
+
+## Tests
+
+Los tests unitarios cubren la lógica pura y determinista (sin red): parsing de
+flags CLI, comportamiento de retry/backoff, saneado de nombres de archivo,
+serialización a CSV y el desescape de valores de RichFaces. Usan el runner de
+tests integrado de Node — **sin dependencias adicionales**.
+
+```bash
+npm test               # ejecuta los tests unitarios
+npm run typecheck      # chequeo de tipos de src
+npm run typecheck:test # chequeo de tipos de src + tests
+```
 
 ## Adaptadores de sitio
 
