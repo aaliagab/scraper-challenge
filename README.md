@@ -1,4 +1,6 @@
-# Jurisprudencia Scraper — Challenge
+# scraper-challenge
+
+**English** | [Español](README.es.md)
 
 A TypeScript HTTP scraper for Peruvian public jurisprudence portals. It crawls
 every page of results, extracts each document's metadata, downloads the
@@ -18,6 +20,11 @@ Two targets are supported:
   (`https://publico.oefa.gob.pe/repdig/consulta/consultaTfa.xhtml`). A public,
   **no-VPN** portal on a JSF/PrimeFaces stack. Also fully implemented; handy for
   running the pipeline end-to-end without a VPN.
+
+> 📄 A detailed write-up of the reverse-engineering challenges for both portals
+> — how they were discovered, the scraping techniques applied, and the
+> alternatives considered — is available in Spanish:
+> **[DESAFIOS-TECNICOS.md](DESAFIOS-TECNICOS.md)**.
 
 ---
 
@@ -69,7 +76,9 @@ A small run to see it end to end:
 npm run scrape -- --site jurisprudencia-pj --max-pages 2 --limit 3 --min-delay 700
 ```
 
-Full crawl (resumable — safe to stop and re-run):
+Full crawl — walks **every** result page and downloads all PDFs (resumable, so
+it is safe to stop with Ctrl-C and re-run; it continues from the last completed
+page):
 
 ```bash
 npm run scrape -- --site jurisprudencia-pj

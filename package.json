@@ -1,7 +1,7 @@
 {
-  "name": "jurisprudencia-scraper-desafio",
+  "name": "scraper-challenge",
   "version": "1.0.0",
-  "description": "TypeScript HTTP scraper for the Peru Judiciary jurisprudence portal (JSF/PrimeFaces): crawls all result pages, extracts document metadata, downloads associated PDFs, and handles HTTP 429 rate limiting with exponential backoff.",
+  "description": "TypeScript HTTP scraper for Peruvian jurisprudence portals (JSF/RichFaces and JSF/PrimeFaces): crawls all result pages, extracts document metadata, downloads associated PDFs, and handles HTTP 429 rate limiting with exponential backoff. No browser automation.",
   "license": "MIT",
   "author": "",
   "type": "commonjs",
@@ -17,6 +17,7 @@
     "scraper",
     "typescript",
     "jsf",
+    "richfaces",
     "primefaces",
     "jurisprudencia",
     "rate-limiting"
