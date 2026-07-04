@@ -88,6 +88,8 @@ export interface RetryableError {
   retryAfterMs?: number;
   retryable: boolean;
   message: string;
+  /** Human-readable cause when there is no HTTP status (e.g. "timeout"). */
+  reason?: string;
 }
 
 export async function withRetry<T>(
@@ -111,10 +113,13 @@ export async function withRetry<T>(
       if (isLastAttempt) break;
 
       const waitMs = computeBackoffMs(attempt, policy, retryable.retryAfterMs);
+      const cause = retryable.status
+        ? `status ${retryable.status}`
+        : (retryable.reason ?? "network error");
       logger.warn(
-        `${describe}: status ${retryable.status ?? "?"} (attempt ${
-          attempt + 1
-        }/${policy.maxRetries}); backing off ${waitMs}ms`,
+        `${describe}: ${cause} (attempt ${attempt + 1}/${
+          policy.maxRetries
+        }); backing off ${waitMs}ms`,
       );
       await sleep(waitMs);
     }

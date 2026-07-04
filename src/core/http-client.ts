@@ -36,6 +36,7 @@ export class HttpClient {
   private readonly axiosInstance: AxiosInstance;
   private readonly limiter: RateLimiter;
   private readonly retryPolicy: RetryPolicy;
+  private readonly requestTimeoutMs: number;
   readonly jar: CookieJar;
 
   constructor(config: ScraperConfig) {
@@ -44,6 +45,7 @@ export class HttpClient {
       config.minRequestDelayMs,
       config.maxConcurrency,
     );
+    this.requestTimeoutMs = config.requestTimeoutMs;
     this.retryPolicy = {
       maxRetries: config.maxRetries,
       baseBackoffMs: config.baseBackoffMs,
@@ -102,9 +104,18 @@ export class HttpClient {
           if ((err as RetryableError)?.retryable === true) throw err;
           // Network-level errors (timeouts, resets) are treated as retryable.
           const message = err instanceof Error ? err.message : String(err);
-          logger.debug(`${describe}: network error: ${message}`);
+          const code = (err as { code?: string })?.code;
+          const isTimeout =
+            code === "ECONNABORTED" ||
+            code === "ETIMEDOUT" ||
+            /timeout/i.test(message);
+          const reason = isTimeout
+            ? `timeout after ${this.requestTimeoutMs}ms (server not responding)`
+            : `network error: ${message}`;
+          logger.debug(`${describe}: ${reason}`);
           const networkError: RetryableError = {
             retryable: true,
+            reason,
             message: `${describe} -> ${message}`,
           };
           throw networkError;
